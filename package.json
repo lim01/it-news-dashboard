@@ -1,0 +1,19 @@
+{
+  "name": "it-news-dashboard",
+  "version": "1.0.0",
+  "description": "IT 뉴스 대시보드 - 상위 5개 IT 뉴스 채널 자동 수집",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.2.1",
+    "iconv-lite": "^0.7.2",
+    "node-cron": "^4.2.1",
+    "rss-parser": "^3.13.0"
+  }
+}

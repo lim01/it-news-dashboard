@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IT 뉴스 대시보드</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <h1>IT 뉴스 대시보드</h1>
+      <p class="subtitle">상위 5개 IT 채널 최신 소식</p>
+      <div class="header-info">
+        <span id="last-updated">업데이트 중...</span>
+        <span id="source-count"></span>
+        <button id="refresh-btn" onclick="refreshNews()">새로고침</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <p>뉴스를 불러오는 중...</p>
+    </div>
+    <div id="news-container" class="news-grid"></div>
+  </main>
+
+  <footer>
+    <p>매일 오전 7시 자동 수집 | 전자신문 · 테크레시피 · AI타임스 · 보안뉴스 · Hacker News</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
