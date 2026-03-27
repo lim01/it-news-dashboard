@@ -88,7 +88,7 @@ async function fetchAllFeeds() {
   const allItems = results.flat();
 
   allItems.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
-  const top10 = allItems.slice(0, 12);
+  const top10 = allItems.slice(0, 20);
 
   // 이미지가 없는 항목은 og:image 가져오기
   await Promise.all(top10.map(async (item) => {
@@ -107,7 +107,7 @@ async function fetchAllFeeds() {
   fs.mkdirSync(path.dirname(CACHE_PATH), { recursive: true });
   fs.writeFileSync(CACHE_PATH, JSON.stringify(cacheData, null, 2), 'utf-8');
 
-  console.log(`[${new Date().toLocaleString('ko-KR')}] 수집 완료: ${allItems.length}개 중 상위 12개 저장`);
+  console.log(`[${new Date().toLocaleString('ko-KR')}] 수집 완료: ${allItems.length}개 중 상위 20개 저장`);
   return cacheData;
 }
 
@@ -141,7 +141,7 @@ app.get('/api/refresh', async (req, res) => {
 });
 
 // 매일 오전 7시 자동 수집
-cron.schedule('0 7 * * *', () => {
+cron.schedule('0 10 * * *', () => {
   fetchAllFeeds();
 });
 
