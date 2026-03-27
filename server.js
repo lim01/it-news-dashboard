@@ -127,6 +127,10 @@ app.get('/api/news', (req, res) => {
   }
 });
 
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', uptime: process.uptime() });
+});
+
 app.get('/api/refresh', async (req, res) => {
   try {
     const data = await fetchAllFeeds();
@@ -141,10 +145,13 @@ cron.schedule('0 7 * * *', () => {
   fetchAllFeeds();
 });
 
-// 서버 시작 시 즉시 수집
-fetchAllFeeds();
+// 직접 실행 시에만 서버 시작 (테스트에서는 require로 사용)
+if (require.main === module) {
+  fetchAllFeeds();
+  app.listen(PORT, () => {
+    console.log(`IT 뉴스 대시보드 실행 중: http://localhost:${PORT}`);
+    console.log('매일 오전 7시에 자동으로 뉴스를 수집합니다.');
+  });
+}
 
-app.listen(PORT, () => {
-  console.log(`IT 뉴스 대시보드 실행 중: http://localhost:${PORT}`);
-  console.log('매일 오전 7시에 자동으로 뉴스를 수집합니다.');
-});
+module.exports = { app, fetchAllFeeds };
