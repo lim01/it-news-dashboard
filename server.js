@@ -11,6 +11,7 @@ const app = express();
 const parser = new RSSParser({ timeout: 10000 });
 const PORT = 3000;
 const CACHE_PATH = path.join(__dirname, 'data', 'news-cache.json');
+const TRAVEL_CACHE_PATH = path.join(__dirname, 'data', 'travel-cache.json');
 
 const FEEDS = [
   { name: '전자신문', url: 'http://rss.etnews.com/04.xml' },
@@ -18,6 +19,14 @@ const FEEDS = [
   { name: 'AI타임스', url: 'https://www.aitimes.com/rss/allArticle.xml' },
   { name: '보안뉴스', url: 'http://www.boannews.com/media/news_rss.xml', encoding: 'euc-kr' },
   { name: 'Hacker News', url: 'https://hnrss.org/best' },
+];
+
+const TRAVEL_FEEDS = [
+  { name: '여행신문', url: 'https://www.traveltimes.co.kr/rss/allArticle.xml' },
+  { name: '투어코리아', url: 'https://www.tournews21.com/rss/allArticle.xml' },
+  { name: '트래블데일리', url: 'https://www.traveldaily.co.kr/rss/allArticle.xml' },
+  { name: 'TTL뉴스', url: 'https://www.ttlnews.com/rss/allArticle.xml' },
+  { name: '트래비', url: 'https://www.travie.com/rss/allArticle.xml' },
 ];
 
 function fetchRaw(url) {
@@ -81,17 +90,16 @@ async function fetchFeed(feed) {
   }
 }
 
-async function fetchAllFeeds() {
-  console.log(`[${new Date().toLocaleString('ko-KR')}] 뉴스 수집 시작...`);
+async function fetchAndCache(feeds, cachePath, label, count = 20) {
+  console.log(`[${new Date().toLocaleString('ko-KR')}] ${label} 수집 시작...`);
 
-  const results = await Promise.all(FEEDS.map(fetchFeed));
+  const results = await Promise.all(feeds.map(fetchFeed));
   const allItems = results.flat();
 
   allItems.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
-  const top10 = allItems.slice(0, 20);
+  const topItems = allItems.slice(0, count);
 
-  // 이미지가 없는 항목은 og:image 가져오기
-  await Promise.all(top10.map(async (item) => {
+  await Promise.all(topItems.map(async (item) => {
     if (!item.image && item.link !== '#') {
       item.image = await fetchOgImage(item.link);
     }
@@ -99,16 +107,24 @@ async function fetchAllFeeds() {
 
   const cacheData = {
     lastUpdated: new Date().toISOString(),
-    totalSources: FEEDS.length,
+    totalSources: feeds.length,
     successSources: results.filter(r => r.length > 0).length,
-    items: top10,
+    items: topItems,
   };
 
-  fs.mkdirSync(path.dirname(CACHE_PATH), { recursive: true });
-  fs.writeFileSync(CACHE_PATH, JSON.stringify(cacheData, null, 2), 'utf-8');
+  fs.mkdirSync(path.dirname(cachePath), { recursive: true });
+  fs.writeFileSync(cachePath, JSON.stringify(cacheData, null, 2), 'utf-8');
 
-  console.log(`[${new Date().toLocaleString('ko-KR')}] 수집 완료: ${allItems.length}개 중 상위 20개 저장`);
+  console.log(`[${new Date().toLocaleString('ko-KR')}] ${label} 수집 완료: ${allItems.length}개 중 상위 ${count}개 저장`);
   return cacheData;
+}
+
+function fetchAllFeeds() {
+  return fetchAndCache(FEEDS, CACHE_PATH, 'IT 뉴스', 20);
+}
+
+function fetchAllTravelFeeds() {
+  return fetchAndCache(TRAVEL_FEEDS, TRAVEL_CACHE_PATH, '여행 뉴스', 20);
 }
 
 // API
@@ -140,18 +156,41 @@ app.get('/api/refresh', async (req, res) => {
   }
 });
 
+app.get('/api/travel', (req, res) => {
+  try {
+    if (fs.existsSync(TRAVEL_CACHE_PATH)) {
+      const data = JSON.parse(fs.readFileSync(TRAVEL_CACHE_PATH, 'utf-8'));
+      res.json(data);
+    } else {
+      res.json({ lastUpdated: null, items: [], message: '아직 수집된 여행 뉴스가 없습니다.' });
+    }
+  } catch (err) {
+    res.status(500).json({ error: '여행 뉴스 데이터를 읽을 수 없습니다.' });
+  }
+});
+
+app.get('/api/travel/refresh', async (req, res) => {
+  try {
+    const data = await fetchAllTravelFeeds();
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: '여행 뉴스 수집에 실패했습니다.' });
+  }
+});
+
 // 매일 오전 7시 자동 수집
 cron.schedule('0 10 * * *', () => {
   fetchAllFeeds();
+  fetchAllTravelFeeds();
 });
 
 // 직접 실행 시에만 서버 시작 (테스트에서는 require로 사용)
 if (require.main === module) {
-  fetchAllFeeds();
+  Promise.all([fetchAllFeeds(), fetchAllTravelFeeds()]);
   app.listen(PORT, () => {
-    console.log(`IT 뉴스 대시보드 실행 중: http://localhost:${PORT}`);
-    console.log('매일 오전 7시에 자동으로 뉴스를 수집합니다.');
+    console.log(`뉴스 대시보드 실행 중: http://localhost:${PORT}`);
+    console.log('매일 오전 10시에 자동으로 뉴스를 수집합니다.');
   });
 }
 
-module.exports = { app, fetchAllFeeds };
+module.exports = { app, fetchAllFeeds, fetchAllTravelFeeds };

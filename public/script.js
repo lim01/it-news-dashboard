@@ -4,6 +4,25 @@ const lastUpdatedEl = document.getElementById('last-updated');
 const sourceCountEl = document.getElementById('source-count');
 const refreshBtn = document.getElementById('refresh-btn');
 
+const TABS = {
+  travel: {
+    endpoint: '/api/travel',
+    refreshEndpoint: '/api/travel/refresh',
+    title: '여행뉴스',
+    subtitle: '한국 여행 뉴스 최신 소식',
+    footerText: '매일 오전 10시 자동 수집 | 여행신문 · 투어코리아 · 트래블데일리 · TTL뉴스 · 트래비',
+  },
+  it: {
+    endpoint: '/api/news',
+    refreshEndpoint: '/api/refresh',
+    title: 'IT 뉴스 대시보드',
+    subtitle: '상위 5개 IT 채널 최신 소식',
+    footerText: '매일 오전 10시 자동 수집 | 전자신문 · 테크레시피 · AI타임스 · 보안뉴스 · Hacker News',
+  },
+};
+
+let currentTab = 'travel';
+
 const dateFormatter = new Intl.DateTimeFormat('ko-KR', {
   year: 'numeric',
   month: 'long',
@@ -18,6 +37,11 @@ function getSourceClass(source) {
   if (source.includes('AI타임스')) return 'source-AI타임스';
   if (source.includes('보안뉴스')) return 'source-보안뉴스';
   if (source.includes('Hacker')) return 'source-Hacker';
+  if (source.includes('여행신문')) return 'source-여행신문';
+  if (source.includes('투어코리아')) return 'source-투어코리아';
+  if (source.includes('트래블데일리')) return 'source-트래블데일리';
+  if (source.includes('TTL')) return 'source-TTL뉴스';
+  if (source.includes('트래비')) return 'source-트래비';
   return '';
 }
 
@@ -48,7 +72,7 @@ function createCard(item, index) {
 }
 
 async function loadNews(endpoint) {
-  endpoint = endpoint || '/api/news';
+  endpoint = endpoint || TABS[currentTab].endpoint;
   loadingEl.classList.remove('hidden');
   newsContainer.innerHTML = '';
 
@@ -78,10 +102,21 @@ async function loadNews(endpoint) {
   }
 }
 
+function switchTab(category) {
+  currentTab = category;
+  document.querySelectorAll('.nav-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.category === category);
+  });
+  document.querySelector('header h1').textContent = TABS[category].title;
+  document.querySelector('.subtitle').textContent = TABS[category].subtitle;
+  document.getElementById('footer-info').textContent = TABS[category].footerText;
+  loadNews(TABS[category].endpoint);
+}
+
 async function refreshNews() {
   refreshBtn.disabled = true;
   refreshBtn.textContent = '수집 중...';
-  await loadNews('/api/refresh');
+  await loadNews(TABS[currentTab].refreshEndpoint);
   refreshBtn.disabled = false;
   refreshBtn.textContent = '새로고침';
 }
@@ -90,4 +125,4 @@ async function refreshNews() {
 loadNews();
 
 // 1시간마다 자동 새로고침
-setInterval(() => loadNews(), 3600 * 1000);
+setInterval(() => loadNews(TABS[currentTab].endpoint), 3600 * 1000);

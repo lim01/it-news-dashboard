@@ -53,7 +53,13 @@ async function runTests() {
   assert('상태 코드 200', news.status === 200);
   assert('items 배열 존재', Array.isArray(news.body.items));
 
-  // 테스트 3: 정적 파일 서빙
+  // 테스트 3: 여행 뉴스 API
+  console.log('\n[여행 뉴스 API]');
+  const travel = await request('/api/travel');
+  assert('상태 코드 200', travel.status === 200);
+  assert('items 배열 존재', Array.isArray(travel.body.items));
+
+  // 테스트 4: 정적 파일 서빙
   console.log('\n[정적 파일]');
   const index = await request('/');
   assert('상태 코드 200', index.status === 200);

@@ -60,6 +60,36 @@ header h1 {
   cursor: not-allowed;
 }
 
+.top-nav {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  background: #16213e;
+  border-bottom: 2px solid #0f3460;
+}
+
+.nav-tab {
+  padding: 0.8rem 2rem;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  border: none;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s, border-bottom 0.2s;
+  border-bottom: 3px solid transparent;
+  font-family: inherit;
+}
+
+.nav-tab:hover {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.nav-tab.active {
+  color: #fff;
+  border-bottom: 3px solid #4fc3f7;
+}
+
 main {
   max-width: 1200px;
   margin: 0 auto;
@@ -130,6 +160,12 @@ main {
 .source-AI타임스 { background: #e8f5e9; color: #2e7d32; }
 .source-보안뉴스 { background: #fff3e0; color: #e65100; }
 .source-Hacker { background: #fff8e1; color: #f57f17; }
+
+.source-여행신문 { background: #e0f7fa; color: #00695c; }
+.source-투어코리아 { background: #fce4ec; color: #c62828; }
+.source-트래블데일리 { background: #f1f8e9; color: #33691e; }
+.source-TTL뉴스 { background: #e8eaf6; color: #283593; }
+.source-트래비 { background: #fff3e0; color: #bf360c; }
 
 .card-date {
   font-size: 0.78rem;
@@ -211,6 +247,7 @@ footer {
   .news-card h2 a:hover { color: #90caf9; }
   .news-card .snippet { color: #aaa; }
   footer { border-top-color: #333; color: #666; }
+  .top-nav { background: #1a1a2e; border-bottom-color: #333; }
 }
 
 /* Mobile */
@@ -219,4 +256,5 @@ footer {
   header h1 { font-size: 1.4rem; }
   .news-grid { grid-template-columns: 1fr; }
   main { padding: 1rem; }
+  .nav-tab { padding: 0.6rem 1.2rem; font-size: 0.9rem; }
 }
