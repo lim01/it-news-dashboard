@@ -99,13 +99,20 @@ async function fetchFeed(feed) {
   }
 }
 
-async function fetchAndCache(feeds, cachePath, label, count = 20) {
+async function fetchAndCache(feeds, cachePath, label, count = 20, priorityKeywords = []) {
   console.log(`[${new Date().toLocaleString('ko-KR')}] ${label} 수집 시작...`);
 
   const results = await Promise.all(feeds.map(fetchFeed));
   const allItems = results.flat();
 
-  allItems.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+  allItems.sort((a, b) => {
+    if (priorityKeywords.length > 0) {
+      const aMatch = priorityKeywords.some(kw => (a.title + a.snippet).toLowerCase().includes(kw));
+      const bMatch = priorityKeywords.some(kw => (b.title + b.snippet).toLowerCase().includes(kw));
+      if (aMatch !== bMatch) return aMatch ? -1 : 1;
+    }
+    return new Date(b.pubDate) - new Date(a.pubDate);
+  });
   const topItems = allItems.slice(0, count);
 
   await Promise.all(topItems.map(async (item) => {
@@ -136,8 +143,10 @@ function fetchAllTravelFeeds() {
   return fetchAndCache(TRAVEL_FEEDS, TRAVEL_CACHE_PATH, '여행 뉴스', 20);
 }
 
+const CLAUDE_KEYWORDS = ['claude', '클로드', 'anthropic', '앤스로픽', '앤트로픽'];
+
 function fetchAllAIFeeds() {
-  return fetchAndCache(AI_FEEDS, AI_CACHE_PATH, 'AI 뉴스', 20);
+  return fetchAndCache(AI_FEEDS, AI_CACHE_PATH, 'AI 뉴스', 20, CLAUDE_KEYWORDS);
 }
 
 // API
