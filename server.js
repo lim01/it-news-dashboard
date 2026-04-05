@@ -12,6 +12,7 @@ const parser = new RSSParser({ timeout: 10000 });
 const PORT = 3000;
 const CACHE_PATH = path.join(__dirname, 'data', 'news-cache.json');
 const TRAVEL_CACHE_PATH = path.join(__dirname, 'data', 'travel-cache.json');
+const AI_CACHE_PATH = path.join(__dirname, 'data', 'ai-cache.json');
 
 const FEEDS = [
   { name: '전자신문', url: 'http://rss.etnews.com/04.xml' },
@@ -19,6 +20,14 @@ const FEEDS = [
   { name: 'AI타임스', url: 'https://www.aitimes.com/rss/allArticle.xml' },
   { name: '보안뉴스', url: 'http://www.boannews.com/media/news_rss.xml', encoding: 'euc-kr' },
   { name: 'Hacker News', url: 'https://hnrss.org/best' },
+];
+
+const AI_FEEDS = [
+  { name: 'AI타임스', url: 'https://www.aitimes.com/rss/allArticle.xml' },
+  { name: '인공지능신문', url: 'https://www.aitimes.kr/rss/allArticle.xml' },
+  { name: '로봇신문', url: 'https://www.irobotnews.com/rss/allArticle.xml' },
+  { name: '테크42', url: 'https://www.tech42.co.kr/rss/allArticle.xml' },
+  { name: 'AI포스트', url: 'https://www.aipostkorea.com/rss/allArticle.xml' },
 ];
 
 const TRAVEL_FEEDS = [
@@ -127,6 +136,10 @@ function fetchAllTravelFeeds() {
   return fetchAndCache(TRAVEL_FEEDS, TRAVEL_CACHE_PATH, '여행 뉴스', 20);
 }
 
+function fetchAllAIFeeds() {
+  return fetchAndCache(AI_FEEDS, AI_CACHE_PATH, 'AI 뉴스', 20);
+}
+
 // API
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -178,19 +191,42 @@ app.get('/api/travel/refresh', async (req, res) => {
   }
 });
 
+app.get('/api/ai', (req, res) => {
+  try {
+    if (fs.existsSync(AI_CACHE_PATH)) {
+      const data = JSON.parse(fs.readFileSync(AI_CACHE_PATH, 'utf-8'));
+      res.json(data);
+    } else {
+      res.json({ lastUpdated: null, items: [], message: '아직 수집된 AI 뉴스가 없습니다.' });
+    }
+  } catch (err) {
+    res.status(500).json({ error: 'AI 뉴스 데이터를 읽을 수 없습니다.' });
+  }
+});
+
+app.get('/api/ai/refresh', async (req, res) => {
+  try {
+    const data = await fetchAllAIFeeds();
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: 'AI 뉴스 수집에 실패했습니다.' });
+  }
+});
+
 // 매일 오전 7시 자동 수집
 cron.schedule('0 10 * * *', () => {
   fetchAllFeeds();
   fetchAllTravelFeeds();
+  fetchAllAIFeeds();
 });
 
 // 직접 실행 시에만 서버 시작 (테스트에서는 require로 사용)
 if (require.main === module) {
-  Promise.all([fetchAllFeeds(), fetchAllTravelFeeds()]);
+  Promise.all([fetchAllFeeds(), fetchAllTravelFeeds(), fetchAllAIFeeds()]);
   app.listen(PORT, () => {
     console.log(`뉴스 대시보드 실행 중: http://localhost:${PORT}`);
     console.log('매일 오전 10시에 자동으로 뉴스를 수집합니다.');
   });
 }
 
-module.exports = { app, fetchAllFeeds, fetchAllTravelFeeds };
+module.exports = { app, fetchAllFeeds, fetchAllTravelFeeds, fetchAllAIFeeds };

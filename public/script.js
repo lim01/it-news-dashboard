@@ -19,6 +19,13 @@ const TABS = {
     subtitle: '상위 5개 IT 채널 최신 소식',
     footerText: '매일 오전 10시 자동 수집 | 전자신문 · 테크레시피 · AI타임스 · 보안뉴스 · Hacker News',
   },
+  ai: {
+    endpoint: '/api/ai',
+    refreshEndpoint: '/api/ai/refresh',
+    title: 'AI 뉴스',
+    subtitle: '인공지능 · 로봇 · 딥러닝 최신 소식',
+    footerText: '매일 오전 10시 자동 수집 | AI타임스 · 인공지능신문 · 로봇신문 · 테크42 · AI포스트',
+  },
 };
 
 let currentTab = 'travel';
@@ -42,6 +49,10 @@ function getSourceClass(source) {
   if (source.includes('트래블데일리')) return 'source-트래블데일리';
   if (source.includes('TTL')) return 'source-TTL뉴스';
   if (source.includes('트래비')) return 'source-트래비';
+  if (source.includes('인공지능신문')) return 'source-인공지능신문';
+  if (source.includes('로봇신문')) return 'source-로봇신문';
+  if (source.includes('테크42')) return 'source-테크42';
+  if (source.includes('AI포스트')) return 'source-AI포스트';
   return '';
 }
 

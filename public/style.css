@@ -167,6 +167,11 @@ main {
 .source-TTL뉴스 { background: #e8eaf6; color: #283593; }
 .source-트래비 { background: #fff3e0; color: #bf360c; }
 
+.source-인공지능신문 { background: #ede7f6; color: #4527a0; }
+.source-로봇신문 { background: #e0f2f1; color: #00695c; }
+.source-테크42 { background: #fce4ec; color: #880e4f; }
+.source-AI포스트 { background: #e1f5fe; color: #01579b; }
+
 .card-date {
   font-size: 0.78rem;
   color: #888;
