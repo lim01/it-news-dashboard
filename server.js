@@ -13,6 +13,7 @@ const PORT = 3000;
 const CACHE_PATH = path.join(__dirname, 'data', 'news-cache.json');
 const TRAVEL_CACHE_PATH = path.join(__dirname, 'data', 'travel-cache.json');
 const AI_CACHE_PATH = path.join(__dirname, 'data', 'ai-cache.json');
+const AGENCY_CACHE_PATH = path.join(__dirname, 'data', 'agency-cache.json');
 
 const FEEDS = [
   { name: '전자신문', url: 'http://rss.etnews.com/04.xml' },
@@ -36,6 +37,15 @@ const TRAVEL_FEEDS = [
   { name: '트래블데일리', url: 'https://www.traveldaily.co.kr/rss/allArticle.xml' },
   { name: 'TTL뉴스', url: 'https://www.ttlnews.com/rss/allArticle.xml' },
   { name: '트래비', url: 'https://www.travie.com/rss/allArticle.xml' },
+];
+
+const AGENCY_FEEDS = [
+  { name: '여행신문', url: 'https://www.traveltimes.co.kr/rss/allArticle.xml' },
+  { name: '투어코리아', url: 'https://www.tournews21.com/rss/allArticle.xml' },
+  { name: '트래블데일리', url: 'https://www.traveldaily.co.kr/rss/allArticle.xml' },
+  { name: 'TTL뉴스', url: 'https://www.ttlnews.com/rss/allArticle.xml' },
+  { name: '트래비', url: 'https://www.travie.com/rss/allArticle.xml' },
+  { name: '여행레저신문', url: 'https://thetravelnews.co.kr/feed' },
 ];
 
 function fetchRaw(url) {
@@ -149,6 +159,12 @@ function fetchAllAIFeeds() {
   return fetchAndCache(AI_FEEDS, AI_CACHE_PATH, 'AI 뉴스', 20, CLAUDE_KEYWORDS);
 }
 
+const AGENCY_KEYWORDS = ['여행사', '하나투어', '모두투어', '노랑풍선', '참좋은여행', '교원투어', '인터파크투어', '투어', '패키지여행'];
+
+function fetchAllAgencyFeeds() {
+  return fetchAndCache(AGENCY_FEEDS, AGENCY_CACHE_PATH, '여행사 뉴스', 20, AGENCY_KEYWORDS);
+}
+
 // API
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -222,20 +238,43 @@ app.get('/api/ai/refresh', async (req, res) => {
   }
 });
 
+app.get('/api/agency', (req, res) => {
+  try {
+    if (fs.existsSync(AGENCY_CACHE_PATH)) {
+      const data = JSON.parse(fs.readFileSync(AGENCY_CACHE_PATH, 'utf-8'));
+      res.json(data);
+    } else {
+      res.json({ lastUpdated: null, items: [], message: '아직 수집된 여행사 뉴스가 없습니다.' });
+    }
+  } catch (err) {
+    res.status(500).json({ error: '여행사 뉴스 데이터를 읽을 수 없습니다.' });
+  }
+});
+
+app.get('/api/agency/refresh', async (req, res) => {
+  try {
+    const data = await fetchAllAgencyFeeds();
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: '여행사 뉴스 수집에 실패했습니다.' });
+  }
+});
+
 // 매일 오전 7시 자동 수집
 cron.schedule('0 10 * * *', () => {
   fetchAllFeeds();
   fetchAllTravelFeeds();
   fetchAllAIFeeds();
+  fetchAllAgencyFeeds();
 });
 
 // 직접 실행 시에만 서버 시작 (테스트에서는 require로 사용)
 if (require.main === module) {
-  Promise.all([fetchAllFeeds(), fetchAllTravelFeeds(), fetchAllAIFeeds()]);
+  Promise.all([fetchAllFeeds(), fetchAllTravelFeeds(), fetchAllAIFeeds(), fetchAllAgencyFeeds()]);
   app.listen(PORT, () => {
     console.log(`뉴스 대시보드 실행 중: http://localhost:${PORT}`);
     console.log('매일 오전 10시에 자동으로 뉴스를 수집합니다.');
   });
 }
 
-module.exports = { app, fetchAllFeeds, fetchAllTravelFeeds, fetchAllAIFeeds };
+module.exports = { app, fetchAllFeeds, fetchAllTravelFeeds, fetchAllAIFeeds, fetchAllAgencyFeeds };
