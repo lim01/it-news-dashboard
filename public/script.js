@@ -26,6 +26,13 @@ const TABS = {
     subtitle: '인공지능 · 로봇 · 딥러닝 최신 소식',
     footerText: '매일 오전 10시 자동 수집 | AI타임스 · 인공지능신문 · 로봇신문 · 테크42 · AI포스트',
   },
+  agency: {
+    endpoint: '/api/agency',
+    refreshEndpoint: '/api/agency/refresh',
+    title: '여행사 뉴스',
+    subtitle: '여행사 업계 경영·사업 최신 소식',
+    footerText: '매일 오전 10시 자동 수집 | 여행신문 · 투어코리아 · 트래블데일리 · TTL뉴스 · 트래비 · 여행레저신문',
+  },
 };
 
 let currentTab = 'travel';
@@ -53,6 +60,7 @@ function getSourceClass(source) {
   if (source.includes('로봇신문')) return 'source-로봇신문';
   if (source.includes('테크42')) return 'source-테크42';
   if (source.includes('AI포스트')) return 'source-AI포스트';
+  if (source.includes('여행레저신문')) return 'source-여행레저신문';
   return '';
 }
 
